@@ -238,6 +238,15 @@ local function inline_naturalize_prelude(enabled)
 ]]
 end
 
+-- Inline math's default text metrics can omit script and denominator ink.
+local fit_inline_ink = [[#show math.equation.where(block: false): eq => context {
+  let ink = text(top-edge: "bounds", bottom-edge: "bounds", eq)
+  let h = measure(ink).height
+  let limit = (0.82em).to-absolute()
+  if h > limit { scale(limit / h * 100%, reflow: true, ink) } else { ink }
+}
+]]
+
 function M.inline_wrap(config, source_rows, opts)
   opts = opts or {}
   local state = require("math-conceal.image.state")
@@ -247,7 +256,7 @@ function M.inline_wrap(config, source_rows, opts)
   if cell_h ~= nil and cell_w ~= nil then
     local cell_w_pt = baseline * (cell_w / cell_h)
     if source_rows == 1 then
-      return "#context { let __it = [" .. naturalize,
+      return "#context { let __it = [" .. naturalize .. (opts.fit_inline_ink and fit_inline_ink or ""),
         string.format(
           "]; let __d = measure(__it); let __mh = %gpt; let __mw = %gpt;"
             .. " let __rows = __d.height / __mh;"
@@ -377,7 +386,14 @@ function M.build_slot_document(track, ctx, config, window_layout, foreground)
   if is_code_block then
     prefix, suffix = M.flow_block_wrap(track.bufnr, ctx, config, window_layout)
   else
+    local delimiter = markdown_delimiters[(track.source_facts or {}).delimiter]
     prefix, suffix = M.inline_wrap(config, source_rows, {
+      fit_inline_ink = ctx.source_kind == "markdown"
+        and ctx.wrapper == "mitex"
+        and (ctx.header or "") == ""
+        and (track.object_kind or track.node_type) == "math"
+        and delimiter ~= nil
+        and delimiter.display_kind == "inline",
       naturalize = render_policy == "inline_naturalized",
     })
   end
