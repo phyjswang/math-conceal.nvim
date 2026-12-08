@@ -60,13 +60,18 @@ function M.source_prefix_width(surface, row, col)
 end
 
 function M.effective_grid(surface, request)
-  local natural = request and request.natural_grid or nil
-  local cols, rows = grid.clamp(natural and natural.cols or 1, natural and natural.rows or 1)
+  local natural = request and request.natural_grid or {}
+  local cols, rows = grid.clamp(natural.cols, natural.rows)
   if request ~= nil and request.display_kind == "block" then
     local fit = request.placement_style and request.placement_style.fit or {}
     local left = math.max(0, math.floor(tonumber(fit.left_padding_cols) or 0))
     local right = math.max(0, math.floor(tonumber(fit.right_padding_cols) or 0))
-    cols = math.min(cols, math.max(1, M.text_width(surface) - left - right))
+    local available = math.max(1, M.text_width(surface) - left - right)
+    if fit.proportional == false then
+      cols = math.min(cols, available)
+    else
+      cols, rows = grid.fit_block(natural.cols, natural.rows, available)
+    end
   end
   return { cols = cols, rows = rows }
 end

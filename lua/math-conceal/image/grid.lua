@@ -14,6 +14,14 @@ function M.clamp(cols, rows)
   return cols, rows
 end
 
+-- Fit both axes before rounding to whole cells, including the placeholder limit.
+function M.fit_block(cols, rows, available_cols)
+  cols, rows = math.max(1, tonumber(cols) or 1), math.max(1, tonumber(rows) or 1)
+  local cap = capacity()
+  local scale = math.min(1, math.min(available_cols, cap) / cols, cap / rows)
+  return M.clamp(cols * scale + 0.5, rows * scale + 0.5)
+end
+
 function M.placeholder_row(row, cols)
   row = math.max(1, math.min(#codes.diacritics, row))
   local line = {}
@@ -47,6 +55,9 @@ function M.natural_dimensions(display_kind, source_rows, width_px, height_px)
     rows = source_rows
   end
 
+  if display_kind == "block" then
+    return cols, rows -- Each window fits the original aspect, not a pre-clamped grid.
+  end
   return M.clamp(cols, rows)
 end
 

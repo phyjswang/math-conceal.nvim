@@ -69,7 +69,22 @@ local function run()
   block_request.placement_style = { fit = { left_padding_cols = 2, right_padding_cols = 1 } }
   local block_grid = surface.effective_grid(narrow_surface, block_request)
   assert_eq("block fits current window", block_grid.cols, math.max(1, surface.text_width(narrow_surface) - 3))
-  assert_eq("block keeps natural rows", block_grid.rows, 1)
+  assert_eq("one-row block never collapses", block_grid.rows, 1)
+
+  local tall = vim.deepcopy(block_request)
+  tall.natural_grid = { cols = 30, rows = 10 }
+  local fitted = surface.effective_grid(narrow_surface, tall)
+  assert_eq("narrow split scales height with width", fitted.rows, math.max(1, math.floor(10 * fitted.cols / 30 + 0.5)))
+  assert_eq("wide split keeps natural height", surface.effective_grid(wide_surface, tall).rows, 10)
+  assert_eq("wide split keeps natural width", surface.effective_grid(wide_surface, tall).cols, 30)
+  assert_eq("placement never mutates shared natural grid", tall.natural_grid.cols, 30)
+
+  -- Keep the true aspect until after applying both the window and Kitty grid limits.
+  local grid = require("math-conceal.image.grid")
+  local cols, rows = grid.natural_dimensions("block", 100, 600, 200) -- no measured pixels: 600 x 100
+  tall.natural_grid = { cols = cols, rows = rows }
+  fitted = surface.effective_grid(wide_surface, tall)
+  assert_eq("very wide formula keeps its aspect", fitted.rows, math.max(1, math.floor(fitted.cols / 6 + 0.5)))
 
   local record = surface.update_record(narrow_surface, "track", block_request)
   assert_true("terminal placement succeeds", surface.ensure_terminal(record))

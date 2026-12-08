@@ -455,7 +455,8 @@ Restrict rendering by path:
 `image.block_align`~
         One of `center` (default) or `source`. Aligns Typst and Markdown display
         math with the center of the text area or its source column.
-        Inline math and Typst code placement are unchanged.
+        Overwide display equations scale proportionally to each window's
+        text width, rounded to whole cells. Inline math is not width-fitted.
 
                                                    *math-conceal-image.styling_type*
 `image.styling_type`~

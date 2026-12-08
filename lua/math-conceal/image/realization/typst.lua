@@ -18,6 +18,7 @@ local function code_style(ctx, display_kind)
   return {
     horizontal_align = "source",
     fit = {
+      proportional = false, -- Flow code is already laid out for this window.
       left_padding_cols = 2 * padding,
       right_padding_cols = math.max(0, tonumber(cfg.right_padding_cols) or 1),
     },
