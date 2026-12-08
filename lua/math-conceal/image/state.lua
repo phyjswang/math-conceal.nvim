@@ -154,6 +154,24 @@ function M.visible_text_width(bufnr)
   return vim.o.columns
 end
 
+local raster_scale = 1
+
+-- Keep terminal coordinates logical; only the renderer and its PNGs use raster pixels.
+function M.set_cell_size(width, height, config)
+  local scale = (config and config.raster_scale) or 1
+  local ppi = scale * math.max(72, math.floor(height * 72 / baseline_pt(config)))
+  local changed = width ~= M._cell_px_w or height ~= M._cell_px_h or ppi ~= M._render_ppi or scale ~= raster_scale
+  M._cell_px_w, M._cell_px_h, M._render_ppi, raster_scale = width, height, ppi, scale
+  return changed
+end
+
+function M.raster_cell_size()
+  local w, h = M.cell_size()
+  if w and h then
+    return w * raster_scale, h * raster_scale
+  end
+end
+
 function M.refresh_cell_px_size(config)
   local ok, ffi = pcall(require, "ffi")
   if not ok then
@@ -170,18 +188,14 @@ function M.refresh_cell_px_size(config)
 
   local request = vim.fn.has("mac") == 1 and 0x40087468 or 0x5413
   local ws = ffi.new("math_conceal_winsize_t")
-  local old_w, old_h, old_ppi = M._cell_px_w, M._cell_px_h, M._render_ppi
-  if ffi.C.ioctl(1, request, ws) == 0 and ws.ws_xpixel > 0 and ws.ws_col > 0 then
-    M._cell_px_w = ws.ws_xpixel / ws.ws_col
-    M._cell_px_h = ws.ws_ypixel / ws.ws_row
-    local baseline = baseline_pt(config)
-    M._render_ppi = math.max(72, math.floor(M._cell_px_h * 72 / baseline))
+  if ffi.C.ioctl(1, request, ws) == 0 and ws.ws_xpixel > 0 and ws.ws_ypixel > 0 and ws.ws_col > 0 and ws.ws_row > 0 then
+    return M.set_cell_size(ws.ws_xpixel / ws.ws_col, ws.ws_ypixel / ws.ws_row, config)
   end
-  return old_w ~= M._cell_px_w or old_h ~= M._cell_px_h or old_ppi ~= M._render_ppi
+  return false
 end
 
 function M.render_ppi(config)
-  return M._render_ppi or default(config and config.ppi, 300)
+  return M._render_ppi or (default(config and config.ppi, 300) * default(config and config.raster_scale, 1))
 end
 
 function M.cell_size()

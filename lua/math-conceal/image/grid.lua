@@ -28,7 +28,7 @@ function M.natural_dimensions(display_kind, source_rows, width_px, height_px)
   height_px = math.max(1, tonumber(height_px) or 1)
   source_rows = math.max(1, math.floor(tonumber(source_rows) or 1))
 
-  local cell_w, cell_h = state.cell_size()
+  local cell_w, cell_h = state.raster_cell_size()
   local cols, rows
   if cell_w ~= nil and cell_h ~= nil then
     if display_kind ~= "block" and source_rows == 1 then
@@ -53,7 +53,7 @@ end
 function M.preview_dimensions(width_px, height_px)
   width_px = math.max(1, tonumber(width_px) or 1)
   height_px = math.max(1, tonumber(height_px) or 1)
-  local cell_w, cell_h = state.cell_size()
+  local cell_w, cell_h = state.raster_cell_size()
   local cols, rows
 
   if cell_w ~= nil and cell_h ~= nil then

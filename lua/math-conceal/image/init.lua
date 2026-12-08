@@ -60,6 +60,7 @@ local M = {}
 ---@field inherit_environment boolean inherit persistent surrounding foreground colors
 ---@field color string?
 ---@field ppi integer
+---@field raster_scale 1|2
 ---@field math_baseline_pt number
 ---@field formula_worker_count integer
 ---@field do_diagnostics boolean
@@ -79,6 +80,7 @@ local defaults = {
   color = nil,
   inherit_environment = true,
   ppi = 300,
+  raster_scale = 1,
   math_baseline_pt = 11,
   formula_worker_count = 2,
   do_diagnostics = true,
@@ -906,6 +908,9 @@ end
 function M.setup(cfg)
   require("math-conceal.image.capability").assert_supported()
   local config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), cfg or {})
+  if config.raster_scale ~= 1 and config.raster_scale ~= 2 then
+    error("math-conceal image raster_scale must be 1 or 2")
+  end
   if not vim.list_contains({ "colorscheme", "simple", "none" }, config.styling_type) then
     error("math-conceal image styling_type must be one of colorscheme, simple, none")
   end

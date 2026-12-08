@@ -23,6 +23,7 @@ math-conceal-image.live_preview_enabled	math-conceal.txt	/*math-conceal-image.li
 math-conceal-image.math_baseline_pt	math-conceal.txt	/*math-conceal-image.math_baseline_pt*
 math-conceal-image.ppi	math-conceal.txt	/*math-conceal-image.ppi*
 math-conceal-image.preview_idle_timeout_ms	math-conceal.txt	/*math-conceal-image.preview_idle_timeout_ms*
+math-conceal-image.raster_scale	math-conceal.txt	/*math-conceal-image.raster_scale*
 math-conceal-image.renderers	math-conceal.txt	/*math-conceal-image.renderers*
 math-conceal-image.renderers.filetypes	math-conceal.txt	/*math-conceal-image.renderers.filetypes*
 math-conceal-image.renderers.header	math-conceal.txt	/*math-conceal-image.renderers.header*

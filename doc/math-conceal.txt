@@ -482,6 +482,12 @@ Restrict rendering by path:
         Fallback render PPI when terminal cell pixel size cannot be detected.
         Default: 300.
 
+                                                  *math-conceal-image.raster_scale*
+`image.raster_scale`~
+        1 (default) or 2. Multiplies the cell-derived or fallback PPI. A
+        value of 2 renders twice as many pixels per axis at the same
+        displayed size, at the cost of more raster memory and work.
+
                                               *math-conceal-image.math_baseline_pt*
 `image.math_baseline_pt`~
         Baseline point size used to derive render PPI from terminal cell height.
